@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>피트니스 대시보드 | FitDash</title>
+    <meta name="description" content="BMI, 기초대사량, 1RM 계산 및 부위별 추천 운동과 루틴을 한 곳에서 확인하세요.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-brand">🏋️‍♂️ FitDash</div>
+        <div class="nav-links">
+            <a href="#calculator" class="nav-link active">📊 신체분석</a>
+            <a href="#onerm" class="nav-link">🏋️ 1RM</a>
+            <a href="#bodymap" class="nav-link">💪 부위별 운동</a>
+            <a href="#routine" class="nav-link">📋 루틴</a>
+            <a href="#cardio" class="nav-link">🏃 유산소</a>
+        </div>
+    </nav>
+
+    <!-- Section 1: Body Calculator -->
+    <section id="calculator" class="section">
+        <h1 class="section-title">📊 신체 정보 분석</h1>
+        <p class="section-desc">키, 몸무게, 나이를 입력하면 BMI · 기초대사량 · 권장 단백질을 한번에 계산합니다.</p>
+        
+        <div class="calc-grid">
+            <div class="input-group">
+                <label for="gender">성별</label>
+                <select id="gender">
+                    <option value="male">남성</option>
+                    <option value="female">여성</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="age">나이 (세)</label>
+                <input type="number" id="age" value="21" min="10" max="100">
+            </div>
+            <div class="input-group">
+                <label for="height">키 (cm)</label>
+                <input type="number" id="height" value="176" min="100" max="250">
+            </div>
+            <div class="input-group">
+                <label for="weight">몸무게 (kg)</label>
+                <input type="number" id="weight" value="70" min="30" max="200">
+            </div>
+            <div class="input-group full-width">
+                <label for="activity">활동 수준</label>
+                <select id="activity">
+                    <option value="1.2">활동량 적음 (운동 안함)</option>
+                    <option value="1.375">가벼운 활동 (주 1~3회)</option>
+                    <option value="1.55" selected>보통 활동 (주 3~5회)</option>
+                    <option value="1.725">강한 활동 (주 6~7회)</option>
+                </select>
+            </div>
+        </div>
+
+        <button id="calcBtn" class="btn-primary" onclick="calculateAll()">계산하기</button>
+
+        <div id="results" class="results-grid" style="display:none;">
+            <div class="result-card bmi-card">
+                <div class="result-label">BMI 지수</div>
+                <div class="result-value" id="bmiValue">-</div>
+                <div class="result-status" id="bmiStatus">-</div>
+                <div class="bmi-bar-container">
+                    <div class="bmi-bar">
+                        <div class="bmi-indicator" id="bmiIndicator"></div>
+                    </div>
+                    <div class="bmi-labels">
+                        <span>저체중</span><span>정상</span><span>과체중</span><span>비만</span>
+                    </div>
+                </div>
+                <div class="result-detail" id="bmiDetail"></div>
+            </div>
+            <div class="result-card bmr-card">
+                <div class="result-label">기초대사량 (BMR)</div>
+                <div class="result-value" id="bmrValue">-</div>
+                <div class="result-sub" id="tdeeValue">-</div>
+                <div class="result-detail" id="bmrDetail"></div>
+            </div>
+            <div class="result-card protein-card">
+                <div class="result-label">일일 권장 단백질</div>
+                <div class="result-value" id="proteinValue">-</div>
+                <div class="result-detail" id="proteinDetail"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: 1RM Calculator -->
+    <section id="onerm" class="section">
+        <h1 class="section-title">🏋️ 3대 운동 1RM 계산기</h1>
+        <p class="section-desc">벤치프레스 · 스쿼트 · 데드리프트의 예상 1RM을 Epley 공식으로 계산합니다.</p>
+
+        <div class="onerm-grid">
+            <div class="onerm-card">
+                <div class="onerm-icon">🔩</div>
+                <h3>벤치프레스</h3>
+                <div class="onerm-inputs">
+                    <div class="input-group">
+                        <label>무게 (kg)</label>
+                        <input type="number" id="bp_w" value="50" min="0" max="500">
+                    </div>
+                    <div class="input-group">
+                        <label>반복 횟수</label>
+                        <input type="number" id="bp_r" value="10" min="1" max="30">
+                    </div>
+                </div>
+                <div class="onerm-result" id="bp_result">-</div>
+            </div>
+            <div class="onerm-card">
+                <div class="onerm-icon">🦵</div>
+                <h3>스쿼트</h3>
+                <div class="onerm-inputs">
+                    <div class="input-group">
+                        <label>무게 (kg)</label>
+                        <input type="number" id="sq_w" value="70" min="0" max="500">
+                    </div>
+                    <div class="input-group">
+                        <label>반복 횟수</label>
+                        <input type="number" id="sq_r" value="10" min="1" max="30">
+                    </div>
+                </div>
+                <div class="onerm-result" id="sq_result">-</div>
+            </div>
+            <div class="onerm-card">
+                <div class="onerm-icon">🔥</div>
+                <h3>데드리프트</h3>
+                <div class="onerm-inputs">
+                    <div class="input-group">
+                        <label>무게 (kg)</label>
+                        <input type="number" id="dl_w" value="80" min="0" max="500">
+                    </div>
+                    <div class="input-group">
+                        <label>반복 횟수</label>
+                        <input type="number" id="dl_r" value="10" min="1" max="30">
+                    </div>
+                </div>
+                <div class="onerm-result" id="dl_result">-</div>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="calculate1RM()">1RM 계산하기</button>
+        <div id="totalRM" class="total-rm" style="display:none;"></div>
+    </section>
+
+    <!-- Section 3: Interactive Body Map -->
+    <section id="bodymap" class="section">
+        <h1 class="section-title">💪 부위별 추천 운동</h1>
+        <p class="section-desc">아래 인체 모형에서 발달시키고 싶은 근육을 직접 클릭하세요.</p>
+
+        <div class="bodymap-layout">
+            <div class="body-svg-container">
+                <svg id="bodySvg" viewBox="0 0 400 700" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Head -->
+                    <ellipse cx="200" cy="52" rx="32" ry="38" class="body-part-head" fill="#2a2a4a" stroke="#555"/>
+                    <!-- Neck -->
+                    <rect x="188" y="88" width="24" height="22" rx="4" fill="#2a2a4a" stroke="#555"/>
+                    
+                    <!-- Shoulders / Deltoids -->
+                    <path d="M140,115 Q155,105 175,110 L175,140 Q155,135 140,140 Z" class="muscle" data-muscle="deltoid_front" fill="#2e4a6e"/>
+                    <path d="M225,110 Q245,105 260,115 L260,140 Q245,135 225,140 Z" class="muscle" data-muscle="deltoid_front" fill="#2e4a6e"/>
+                    
+                    <!-- Chest / Pectorals -->
+                    <path d="M152,140 L175,130 L200,136 L225,130 L248,140 L248,175 Q225,188 200,190 Q175,188 152,175 Z" class="muscle" data-muscle="chest" fill="#3a3a6e"/>
+                    
+                    <!-- Biceps -->
+                    <path d="M120,145 Q115,145 112,155 L108,200 Q105,215 110,225 L125,225 Q132,215 130,200 L135,155 Q135,145 130,145 Z" class="muscle" data-muscle="biceps" fill="#4a3a5e"/>
+                    <path d="M270,145 Q275,145 278,155 L282,200 Q285,215 280,225 L265,225 Q258,215 260,200 L255,155 Q255,145 260,145 Z" class="muscle" data-muscle="biceps" fill="#4a3a5e"/>
+                    
+                    <!-- Triceps -->
+                    <path d="M130,148 L140,148 L142,200 Q143,218 138,228 L125,228 Q118,218 120,200 Z" class="muscle" data-muscle="triceps" fill="#3e2e5e"/>
+                    <path d="M260,148 L250,148 L248,200 Q247,218 252,228 L265,228 Q272,218 270,200 Z" class="muscle" data-muscle="triceps" fill="#3e2e5e"/>
+
+                    <!-- Forearms -->
+                    <path d="M105,230 Q100,230 97,245 L90,300 Q88,315 94,320 L110,320 Q116,315 113,300 L118,245 Q118,230 115,230 Z" class="muscle" data-muscle="forearm" fill="#3a4a5a"/>
+                    <path d="M285,230 Q290,230 293,245 L300,300 Q302,315 296,320 L280,320 Q274,315 277,300 L272,245 Q272,230 275,230 Z" class="muscle" data-muscle="forearm" fill="#3a4a5a"/>
+                    
+                    <!-- Abs / Core -->
+                    <path d="M172,192 L228,192 L232,270 Q230,310 225,320 L200,325 L175,320 Q170,310 168,270 Z" class="muscle" data-muscle="abs" fill="#2e3e5e"/>
+                    <!-- Ab lines -->
+                    <line x1="200" y1="200" x2="200" y2="315" stroke="#1a2a4a" stroke-width="1.5"/>
+                    <line x1="175" y1="220" x2="225" y2="220" stroke="#1a2a4a" stroke-width="1"/>
+                    <line x1="174" y1="248" x2="226" y2="248" stroke="#1a2a4a" stroke-width="1"/>
+                    <line x1="173" y1="276" x2="227" y2="276" stroke="#1a2a4a" stroke-width="1"/>
+                    <line x1="174" y1="300" x2="226" y2="300" stroke="#1a2a4a" stroke-width="1"/>
+
+                    <!-- Obliques -->
+                    <path d="M148,190 L172,192 L168,280 Q165,310 162,320 L145,310 Q140,290 142,260 Z" class="muscle" data-muscle="abs" fill="#283858"/>
+                    <path d="M252,190 L228,192 L232,280 Q235,310 238,320 L255,310 Q260,290 258,260 Z" class="muscle" data-muscle="abs" fill="#283858"/>
+
+                    <!-- Quads -->
+                    <path d="M155,330 Q148,330 145,345 L138,440 Q136,470 142,490 L172,490 Q180,470 178,440 L182,345 Q180,330 175,330 Z" class="muscle" data-muscle="quads" fill="#2e4a5e"/>
+                    <path d="M225,330 Q220,330 218,345 L222,440 Q220,470 228,490 L258,490 Q264,470 262,440 L255,345 Q252,330 245,330 Z" class="muscle" data-muscle="quads" fill="#2e4a5e"/>
+
+                    <!-- Calves -->
+                    <path d="M140,500 Q136,500 134,515 L130,580 Q128,610 134,625 L158,625 Q164,610 162,580 L166,515 Q166,500 162,500 Z" class="muscle" data-muscle="calves" fill="#2a4050"/>
+                    <path d="M238,500 Q234,500 234,515 L238,580 Q236,610 242,625 L266,625 Q272,610 270,580 L266,515 Q264,500 258,500 Z" class="muscle" data-muscle="calves" fill="#2a4050"/>
+
+                    <!-- Muscle Labels (shown on hover) -->
+                    <g id="muscleLabels" class="muscle-labels">
+                        <text x="200" y="165" text-anchor="middle" class="label-text" data-for="chest">대흉근</text>
+                        <text x="112" y="190" text-anchor="middle" class="label-text" data-for="biceps">이두근</text>
+                        <text x="288" y="190" text-anchor="middle" class="label-text" data-for="biceps">이두근</text>
+                        <text x="135" y="190" text-anchor="middle" class="label-text" data-for="triceps">삼두근</text>
+                        <text x="255" y="190" text-anchor="middle" class="label-text" data-for="triceps">삼두근</text>
+                        <text x="140" y="125" text-anchor="middle" class="label-text" data-for="deltoid_front">삼각근</text>
+                        <text x="260" y="125" text-anchor="middle" class="label-text" data-for="deltoid_front">삼각근</text>
+                        <text x="200" y="260" text-anchor="middle" class="label-text" data-for="abs">복직근</text>
+                        <text x="100" y="280" text-anchor="middle" class="label-text" data-for="forearm">전완근</text>
+                        <text x="300" y="280" text-anchor="middle" class="label-text" data-for="forearm">전완근</text>
+                        <text x="160" y="420" text-anchor="middle" class="label-text" data-for="quads">대퇴사두근</text>
+                        <text x="240" y="420" text-anchor="middle" class="label-text" data-for="quads">대퇴사두근</text>
+                        <text x="148" y="570" text-anchor="middle" class="label-text" data-for="calves">비복근</text>
+                        <text x="252" y="570" text-anchor="middle" class="label-text" data-for="calves">비복근</text>
+                    </g>
+                </svg>
+                <div class="back-toggle">
+                    <button id="backBtn" class="btn-secondary" onclick="showBackExercises()">🔄 등 운동 보기</button>
+                </div>
+            </div>
+
+            <div class="exercise-panel" id="exercisePanel">
+                <div class="panel-header">
+                    <h2 id="panelTitle">← 근육 부위를 클릭하세요</h2>
+                </div>
+                <div id="exerciseList" class="exercise-list">
+                    <div class="placeholder-msg">
+                        <div class="placeholder-icon">👈</div>
+                        <p>왼쪽 인체 모형에서 발달시키고 싶은<br>근육 부위를 클릭해보세요!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Workout Routine -->
+    <section id="routine" class="section">
+        <h1 class="section-title">📋 맞춤 운동 루틴</h1>
+        <p class="section-desc">목표와 운동 가능 일수에 맞는 주간 루틴을 추천해드립니다.</p>
+
+        <div class="routine-options">
+            <div class="input-group">
+                <label for="routineGoal">운동 목표</label>
+                <select id="routineGoal">
+                    <option value="hypertrophy">💪 근비대 (근육 키우기)</option>
+                    <option value="strength">🏆 근력 향상 (힘 키우기)</option>
+                    <option value="endurance">🏃 체력/다이어트</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="routineDays">주간 운동 일수</label>
+                <select id="routineDays">
+                    <option value="3">3일</option>
+                    <option value="4" selected>4일</option>
+                    <option value="5">5일</option>
+                    <option value="6">6일</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="routineLevel">운동 경험</label>
+                <select id="routineLevel">
+                    <option value="beginner">🌱 초급 (6개월 미만)</option>
+                    <option value="intermediate" selected>🌿 중급 (6개월~2년)</option>
+                    <option value="advanced">🌳 상급 (2년 이상)</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="generateRoutine()">루틴 생성하기</button>
+
+        <div id="routineResult" class="routine-result" style="display:none;"></div>
+    </section>
+
+    <!-- Section 5: Cardio Routine -->
+    <section id="cardio" class="section">
+        <h1 class="section-title">🏃 유산소 운동 루틴</h1>
+        <p class="section-desc">현재 체지방률과 목표 체지방률을 입력하면, 목표 달성을 위한 맞춤 유산소 플랜을 생성합니다.</p>
+
+        <div class="cardio-inputs">
+            <div class="input-group">
+                <label for="cardioWeight">현재 몸무게 (kg)</label>
+                <input type="number" id="cardioWeight" value="70" min="30" max="200">
+            </div>
+            <div class="input-group">
+                <label for="currentBF">현재 체지방률 (%)</label>
+                <input type="number" id="currentBF" value="20" min="3" max="50" step="0.5">
+            </div>
+            <div class="input-group">
+                <label for="targetBF">목표 체지방률 (%)</label>
+                <input type="number" id="targetBF" value="15" min="3" max="50" step="0.5">
+            </div>
+            <div class="input-group">
+                <label for="cardioDays">주간 유산소 일수</label>
+                <select id="cardioDays">
+                    <option value="3">3일</option>
+                    <option value="4" selected>4일</option>
+                    <option value="5">5일</option>
+                    <option value="6">6일</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="cardioLevel">유산소 경험</label>
+                <select id="cardioLevel">
+                    <option value="beginner">🌱 초급 (거의 안 해봄)</option>
+                    <option value="intermediate" selected>🌿 중급 (가끔 한다)</option>
+                    <option value="advanced">🌳 상급 (자주 한다)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="cardioGoalWeeks">목표 기간</label>
+                <select id="cardioGoalWeeks">
+                    <option value="8">8주 (빠르게)</option>
+                    <option value="12" selected>12주 (권장)</option>
+                    <option value="16">16주 (천천히)</option>
+                    <option value="24">24주 (매우 천천히)</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="generateCardio()">유산소 루틴 생성하기</button>
+
+        <div id="cardioResult" class="cardio-result" style="display:none;"></div>
+    </section>
+
+    <footer>
+        <p>FitDash — 운동에 필요한 모든 정보를 한 곳에서 🏋️‍♂️</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
